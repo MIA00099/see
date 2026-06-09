@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Zendo - Clone</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS (via CDN for single-file deployment) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        zendoBlue: '#0055ff',      // Replaces oladoGreen (Bright accent blue from logo)
+                        zendoDark: '#002266',      // Darker blue for hovers
+                        zendoSilver: '#c0c0c0',    // Metallic text color from logo
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Styles to augment Tailwind */
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; overflow-x: hidden; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        /* Category Mega Menu Hover */
+        .category-item:hover .mega-menu { display: flex; }
+        
+        /* Carousel Transitions */
+        .carousel-item { transition: opacity 0.5s ease-in-out; }
+        .carousel-item.active { opacity: 1; z-index: 10; }
+        .carousel-item.inactive { opacity: 0; z-index: 0; pointer-events: none; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <!-- TOP BAR (Desktop Only) -->
+    <div class="hidden lg:block bg-gray-100 border-b text-sm text-gray-600">
+        <div class="container mx-auto px-4 lg:px-8 py-2 flex justify-between items-center">
+            <div class="flex gap-2">
+                <a href="#" class="hover:text-zendoBlue transition">Sell on Zendo</a>
+                <span>|</span>
+                <span>Email: info@zendo.rw</span>
+            </div>
+            <div class="font-medium text-black">
+                Call / WhatsApp: <span class="font-bold">+250 783 229 174</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex gap-3 text-gray-500">
+                    <a href="#" class="hover:text-blue-600"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="hover:text-pink-600"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="hover:text-blue-400"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="hover:text-black"><i class="fab fa-tiktok"></i></a>
+                </div>
+                <select class="bg-transparent border-none outline-none cursor-pointer hover:text-zendoBlue">
+                    <option>RWF</option>
+                    <option>USD</option>
+                </select>
+                <select class="bg-transparent border-none outline-none cursor-pointer hover:text-zendoBlue">
+                    <option>English</option>
+                    <option>French</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 lg:px-8 py-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+            
+            <!-- LOGO -->
+            <a href="#" class="flex-shrink-0 text-3xl font-black tracking-tighter text-gray-800 uppercase italic">
+                ZEND<span class="text-zendoBlue relative ml-1">O</span>
+            </a>
+
+            <!-- SEARCH -->
+            <div class="w-full lg:w-1/2 relative z-50">
+                <div class="flex border-2 border-gray-200 rounded-md overflow-hidden focus-within:border-zendoBlue transition">
+                    <input type="text" id="searchInput" class="w-full px-4 py-2 outline-none" placeholder="Search products..." autocomplete="off">
+                    <button class="bg-gray-100 px-5 text-gray-500 hover:text-zendoBlue hover:bg-gray-200 transition">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </div>
+                <!-- Search Results Dropdown -->
+                <div id="searchResults" class="absolute w-full bg-white shadow-lg border rounded-b-md mt-1 hidden max-h-64 overflow-y-auto">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- ICONS -->
+            <div class="flex items-center gap-3">
+                <a href="#" class="relative p-2 border rounded hover:bg-gray-50 text-gray-800 transition">
+                    <i class="fas fa-heart text-xl"></i>
+                    <span class="absolute -top-2 -right-2 bg-zendoBlue text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                </a>
+                <a href="#" class="relative p-2 border rounded hover:bg-gray-50 text-gray-800 transition">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span class="absolute -top-2 -right-2 bg-zendoBlue text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">2</span>
+                </a>
+                <a href="#" class="p-2 border rounded hover:bg-gray-50 text-gray-600 transition">
+                    <i class="fa fa-user text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="container mx-auto px-4 lg:px-8 py-6">
+        <div class="flex flex-col lg:flex-row gap-6">
+            
+            <!-- CATEGORIES SIDEBAR -->
+            <div class="hidden lg:block w-1/4 bg-white border rounded-md shadow-sm h-[400px] overflow-y-auto relative z-40">
+                <div class="bg-gray-800 text-white font-semibold px-4 py-3 sticky top-0 z-10 border-b-4 border-zendoBlue">
+                    <i class="fa fa-bars mr-2"></i> Categories
+                </div>
+                <ul class="flex flex-col text-sm">
+                    <!-- Category Item -->
+                    <li class="category-item border-b group relative">
+                        <a href="#" class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 hover:text-zendoBlue transition">
+                            Appliances <i class="fa fa-angle-right"></i>
+                        </a>
+                        <!-- Mega Menu -->
+                        <div class="mega-menu hidden absolute left-full top-0 w-[600px] bg-white border shadow-lg min-h-full p-6 gap-6">
+                            <div class="flex-1">
+                                <h6 class="font-bold border-b pb-2 mb-3 text-gray-800">LARGE APPLIANCES</h6>
+                                <ul class="space-y-2 text-gray-600">
+                                    <li><a href="#" class="hover:text-zendoBlue">Air Conditioners</a></li>
+                                    <li><a href="#" class="hover:text-zendoBlue">Cookers</a></li>
+                                    <li><a href="#" class="hover:text-zendoBlue">Freezers</a></li>
+                                    <li><a href="#" class="hover:text-zendoBlue">Refrigerators</a></li>
+                                </ul>
+                            </div>
+                            <div class="flex-1">
+                                <h6 class="font-bold border-b pb-2 mb-3 text-gray-800">SMALL APPLIANCES</h6>
+                                <ul class="space-y-2 text-gray-600">
+                                    <li><a href="#" class="hover:text-zendoBlue">Blenders</a></li>
+                                    <li><a href="#" class="hover:text-zendoBlue">Microwaves</a></li>
+                                    <li><a href="#" class="hover:text-zendoBlue">Air Fryers</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="category-item border-b group relative">
+                        <a href="#" class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 hover:text-zendoBlue transition">
+                            Computer & Tech <i class="fa fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="category-item border-b group relative">
+                        <a href="#" class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 hover:text-zendoBlue transition">
+                            Fashion <i class="fa fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="category-item border-b group relative">
+                        <a href="#" class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 hover:text-zendoBlue transition">
+                            Home & Living <i class="fa fa-angle-right"></i>
+                        </a>
+                    </li>
+                     <li class="category-item border-b group relative">
+                        <a href="#" class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 hover:text-zendoBlue transition">
+                            Health & Beauty <i class="fa fa-angle-right"></i>
+                        </a>
+                    </li>
+                     <li class="category-item border-b group relative">
+                        <a href="#" class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 hover:text-zendoBlue transition">
+                            Made In Rwanda <i class="fa fa-angle-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- HERO CAROUSEL -->
+            <div class="w-full lg:w-3/4 relative h-[250px] lg:h-[400px] rounded-md overflow-hidden shadow-sm" id="mainCarousel">
+                <!-- Slides -->
+                <div class="carousel-item active absolute inset-0 w-full h-full">
+                    <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1000&q=80" alt="Appliances" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                        <div class="text-center bg-white bg-opacity-90 p-6 rounded-lg max-w-md">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Upgrade Your Kitchen</h2>
+                            <a href="#" class="bg-zendoBlue text-white px-6 py-2 rounded font-bold hover:bg-zendoDark transition">Shop Appliances</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item inactive absolute inset-0 w-full h-full">
+                    <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1000&q=80" alt="Shopping" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                        <div class="text-center bg-white bg-opacity-90 p-6 rounded-lg max-w-md">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Massive Discounts</h2>
+                            <a href="#" class="bg-zendoBlue text-white px-6 py-2 rounded font-bold hover:bg-zendoDark transition">Buy More Now</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Controls -->
+                <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white w-10 h-10 flex items-center justify-center rounded hover:bg-opacity-80 z-20">
+                    <i class="fa fa-chevron-left"></i>
+                </button>
+                <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white w-10 h-10 flex items-center justify-center rounded hover:bg-opacity-80 z-20">
+                    <i class="fa fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- FEATURES -->
+    <div class="container mx-auto px-4 lg:px-8 pb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border p-6 flex items-center gap-4 rounded-md shadow-sm">
+                <i class="fa fa-check text-4xl text-zendoBlue"></i>
+                <h5 class="font-semibold text-lg m-0">Quality Product</h5>
+            </div>
+            <div class="bg-white border p-6 flex items-center gap-4 rounded-md shadow-sm">
+                <i class="fa fa-shipping-fast text-4xl text-zendoBlue"></i>
+                <h5 class="font-semibold text-lg m-0">Fast Delivery</h5>
+            </div>
+            <div class="bg-white border p-6 flex items-center gap-4 rounded-md shadow-sm">
+                <i class="fas fa-exchange-alt text-4xl text-zendoBlue"></i>
+                <h5 class="font-semibold text-lg m-0">3-Day Return</h5>
+            </div>
+            <div class="bg-white border p-6 flex items-center gap-4 rounded-md shadow-sm">
+                <i class="fa fa-phone-volume text-4xl text-zendoBlue"></i>
+                <h5 class="font-semibold text-lg m-0">24/7 Support</h5>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIGHLIGHTED PRODUCTS (Top Rated & Hot Deals) -->
+    <div class="container mx-auto px-4 lg:px-8 pb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Top Rated Card -->
+            <div class="bg-white border rounded-md p-4 flex gap-4 relative shadow-sm hover:shadow-md transition">
+                <span class="absolute top-2 left-2 bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded">TOP RATED</span>
+                <div class="w-1/3 bg-gray-100 rounded flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=200&q=80" alt="Top Rated" class="object-cover h-32 w-full rounded">
+                </div>
+                <div class="w-2/3 flex flex-col justify-center">
+                    <h6 class="font-semibold text-gray-800 line-clamp-2 mb-2">Premium Running Sneakers for Men and Women</h6>
+                    <div class="text-yellow-400 text-sm mb-2">
+                        ⭐⭐⭐⭐⭐ <span class="text-gray-500">(124)</span>
+                    </div>
+                    <div class="font-bold text-gray-800 text-lg">45,000 RWF</div>
+                </div>
+            </div>
+
+            <!-- Hot Deal Card -->
+            <div class="bg-white border rounded-md p-4 flex gap-4 relative shadow-sm hover:shadow-md transition">
+                <span class="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded">HOT DEAL -12%</span>
+                <div class="w-1/3 bg-gray-100 rounded flex items-center justify-center p-2">
+                    <img src="https://images.unsplash.com/photo-1583458695887-3a171480026e?auto=format&fit=crop&w=200&q=80" alt="Hot Deal" class="object-contain h-32 w-full rounded">
+                </div>
+                <div class="w-2/3 flex flex-col justify-between">
+                    <h6 class="font-semibold text-gray-800 line-clamp-2">Fitness Core & Ab Trainer Vertical Abdominal Machine</h6>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-gray-800 text-xl">145,200 RWF</span>
+                            <span class="text-sm text-gray-400 line-through">165,000 RWF</span>
+                        </div>
+                        <div class="flex gap-2 mt-3">
+                            <button class="bg-zendoBlue text-white text-sm px-4 py-2 rounded font-bold hover:bg-zendoDark flex-1 transition">BUY NOW</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL PRODUCTS GRID -->
+    <div class="container mx-auto px-4 lg:px-8 pb-12">
+        <div class="text-center mb-8">
+            <h2 class="text-2xl font-bold border-b-2 border-zendoBlue inline-block pb-2 px-6">All Products</h2>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+            
+            <!-- Product 1 -->
+            <div class="bg-white border rounded-md shadow-sm hover:shadow-lg transition flex flex-col h-full group">
+                <div class="relative w-full h-48 p-4 flex items-center justify-center bg-white border-b">
+                    <img src="https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=300&q=80" alt="Coffee Maker" class="object-contain max-h-full group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-4 flex flex-col flex-grow text-center">
+                    <h6 class="text-sm text-gray-700 font-medium line-clamp-2 mb-2">Small 5 bar Pressure 220V Home Electric Fully Automatic Espresso Coffee Maker.</h6>
+                    <h6 class="text-gray-800 font-bold mt-auto mb-3">67,000 RWF</h6>
+                </div>
+                <div class="grid grid-cols-3 gap-0 border-t bg-gray-50">
+                    <button class="py-2 text-gray-600 hover:text-zendoBlue hover:bg-gray-100 transition border-r text-sm" title="View"><i class="fas fa-eye"></i></button>
+                    <button class="py-2 text-gray-600 hover:text-white hover:bg-gray-800 transition border-r text-sm" title="Cart"><i class="fas fa-shopping-cart"></i></button>
+                    <button class="py-2 text-zendoBlue hover:text-white hover:bg-zendoBlue transition font-bold text-sm" title="Buy">BUY</button>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="bg-white border rounded-md shadow-sm hover:shadow-lg transition flex flex-col h-full group">
+                <div class="relative w-full h-48 p-4 flex items-center justify-center bg-white border-b">
+                    <img src="https://images.unsplash.com/photo-1629198688000-71f23e745b6e?auto=format&fit=crop&w=300&q=80" alt="Storage Cart" class="object-contain max-h-full group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-4 flex flex-col flex-grow text-center">
+                    <h6 class="text-sm text-gray-700 font-medium line-clamp-2 mb-2">3 Tier Storage Trolley on Wheels Cart Kitchen Utility Rolling Rack Tray Shelf</h6>
+                    <h6 class="text-gray-800 font-bold mt-auto mb-3">60,000 RWF</h6>
+                </div>
+                 <div class="grid grid-cols-3 gap-0 border-t bg-gray-50">
+                    <button class="py-2 text-gray-600 hover:text-zendoBlue hover:bg-gray-100 transition border-r text-sm" title="View"><i class="fas fa-eye"></i></button>
+                    <button class="py-2 text-gray-600 hover:text-white hover:bg-gray-800 transition border-r text-sm" title="Cart"><i class="fas fa-shopping-cart"></i></button>
+                    <button class="py-2 text-zendoBlue hover:text-white hover:bg-zendoBlue transition font-bold text-sm" title="Buy">BUY</button>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="bg-white border rounded-md shadow-sm hover:shadow-lg transition flex flex-col h-full group">
+                <div class="relative w-full h-48 p-4 flex items-center justify-center bg-white border-b">
+                    <img src="https://images.unsplash.com/photo-1593998066526-65fcab3021a2?auto=format&fit=crop&w=300&q=80" alt="Vintage Shaver" class="object-contain max-h-full group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-4 flex flex-col flex-grow text-center">
+                    <h6 class="text-sm text-gray-700 font-medium line-clamp-2 mb-2">USB Rechargeable Razor HW-T8 Mini Electric Vintage Shaver Engraved Metal</h6>
+                    <h6 class="text-gray-800 font-bold mt-auto mb-3">30,000 RWF</h6>
+                </div>
+                 <div class="grid grid-cols-3 gap-0 border-t bg-gray-50">
+                    <button class="py-2 text-gray-600 hover:text-zendoBlue hover:bg-gray-100 transition border-r text-sm" title="View"><i class="fas fa-eye"></i></button>
+                    <button class="py-2 text-gray-600 hover:text-white hover:bg-gray-800 transition border-r text-sm" title="Cart"><i class="fas fa-shopping-cart"></i></button>
+                    <button class="py-2 text-zendoBlue hover:text-white hover:bg-zendoBlue transition font-bold text-sm" title="Buy">BUY</button>
+                </div>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="bg-white border rounded-md shadow-sm hover:shadow-lg transition flex flex-col h-full group">
+                <div class="relative w-full h-48 p-4 flex items-center justify-center bg-white border-b">
+                    <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=300&q=80" alt="Portable Bed" class="object-contain max-h-full group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-4 flex flex-col flex-grow text-center">
+                    <h6 class="text-sm text-gray-700 font-medium line-clamp-2 mb-2">Portable Bed for Adults Twin Size Single Folding Lunch Bed with 4 360°Wheels</h6>
+                    <h6 class="text-gray-800 font-bold mt-auto mb-3">205,000 RWF</h6>
+                </div>
+                 <div class="grid grid-cols-3 gap-0 border-t bg-gray-50">
+                    <button class="py-2 text-gray-600 hover:text-zendoBlue hover:bg-gray-100 transition border-r text-sm" title="View"><i class="fas fa-eye"></i></button>
+                    <button class="py-2 text-gray-600 hover:text-white hover:bg-gray-800 transition border-r text-sm" title="Cart"><i class="fas fa-shopping-cart"></i></button>
+                    <button class="py-2 text-zendoBlue hover:text-white hover:bg-zendoBlue transition font-bold text-sm" title="Buy">BUY</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-10">
+            <button class="bg-gray-800 text-white px-8 py-3 rounded-md font-medium text-lg hover:bg-gray-900 transition shadow-md">
+                View More Products <i class="fa fa-arrow-right ml-2 text-zendoBlue"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-900 text-white pt-12 pb-6">
+        <div class="container mx-auto px-4 lg:px-8">
+            
+            <!-- Newsletter Card -->
+            <div class="bg-gray-800 rounded-lg p-6 shadow-md mb-10 flex flex-col md:flex-row items-center justify-between gap-4 text-white">
+                <h5 class="font-bold text-xl m-0">Subscribe to Our Newsletter</h5>
+                <div class="flex w-full md:w-1/2">
+                    <input type="email" placeholder="Email Goes Here" class="w-full bg-gray-700 border-none px-4 py-3 rounded-l-md outline-none focus:ring-2 focus:ring-zendoBlue text-white">
+                    <button class="bg-zendoBlue text-white px-6 font-bold rounded-r-md hover:bg-zendoDark transition">Subscribe</button>
+                </div>
+            </div>
+
+            <!-- Footer Links -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h5 class="font-bold text-lg mb-4 text-zendoSilver">Know Us Better</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Our Vision</a></li>
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Our Partners</a></li>
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Our Team</a></li>
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>All Categories</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h5 class="font-bold text-lg mb-4 text-zendoSilver">Need Help?</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Account</a></li>
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Orders</a></li>
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Return & Replacement</a></li>
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Track Order</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-bold text-lg mb-4 text-zendoSilver">Payment Methods</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Card Payment</a></li>
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Mobile Payment</a></li>
+                        <li><a href="#" class="hover:text-zendoBlue transition"><i class="fa fa-angle-right mr-2"></i>Cash On Delivery</a></li>
+                    </ul>
+                </div>
+
+                <div class="flex items-center justify-center bg-gray-800 rounded p-4 border border-gray-700">
+                     <div class="text-center text-gray-300">
+                         <i class="fas fa-shield-alt text-4xl mb-2 text-zendoBlue"></i>
+                         <p class="font-bold text-sm">SECURE CHECKOUT</p>
+                     </div>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-gray-500 text-sm">
+                    &copy; <span class="text-white font-bold">Zendo Clone</span>. All Rights Reserved.
+                </p>
+                <div class="flex gap-2 text-2xl text-gray-400">
+                    <i class="fab fa-cc-visa hover:text-white transition"></i>
+                    <i class="fab fa-cc-mastercard hover:text-white transition"></i>
+                    <i class="fas fa-mobile-alt mx-2 hover:text-white transition"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Contact -->
+    <a href="#" class="fixed bottom-8 right-8 bg-zendo-blue text-white w-14 h-14 rounded-full shadow-[0_0_20px_rgba(0,85,255,0.4)] flex items-center justify-center hover:bg-blue-600 hover:scale-110 transition-all z-50 group">
+        <i class="fas fa-comment-dots text-2xl"></i>
+        <span class="absolute right-full mr-4 bg-black text-white text-xs px-3 py-2 rounded font-bold opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none border border-gray-800">Contact Sales</span>
+    </a>
+
+    <!-- Application JavaScript -->
+    <script>
+        // --- 1. Search Autocomplete Logic ---
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        
+        // Mock DB updated for Zendo
+        const mockData = [
+            { id: 1, name: 'Rackmount Servers Gen 10', type: 'Hardware' },
+            { id: 2, name: 'Industrial Robotic Arm', type: 'Equipment' },
+            { id: 3, name: 'Cloud Computing Solutions', type: 'Service' },
+            { id: 4, name: 'Networking Infrastructure', type: 'Category' },
+            { id: 5, name: 'Executive Workstations', type: 'Hardware' }
+        ];
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            if (query.length < 1) {
+                searchResults.classList.add('hidden');
+                return;
+            }
+            
+            const filtered = mockData.filter(item => item.name.toLowerCase().includes(query));
+            
+            if (filtered.length > 0) {
+                searchResults.innerHTML = filtered.map(item => `
+                    <div class="px-6 py-3 hover:bg-gray-800 cursor-pointer border-b border-gray-700 flex justify-between items-center text-sm transition">
+                        <span>${item.name}</span>
+                        <span class="text-[10px] uppercase tracking-wider text-zendo-blue bg-zendo-blue/10 px-2 py-1 rounded">${item.type}</span>
+                    </div>
+                `).join('');
+            } else {
+                searchResults.innerHTML = `<div class="px-6 py-4 text-sm text-gray-500">No matching enterprise assets found</div>`;
+            }
+            
+            searchResults.classList.remove('hidden');
+        });
+
+        // Hide search when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        // --- 2. Simple Hero Carousel Logic ---
+        const slides = document.querySelectorAll('.carousel-item');
+        let currentSlide = 0;
+        let slideInterval;
+
+        function showSlide(index) {
+            slides.forEach(s => {
+                s.classList.remove('active');
+                s.classList.add('inactive');
+            });
+            slides[index].classList.remove('inactive');
+            slides[index].classList.add('active');
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+            resetInterval();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            showSlide(currentSlide);
+            resetInterval();
+        }
+
+        function startInterval() {
+            slideInterval = setInterval(nextSlide, 6000); // 6 seconds for slower, corporate pace
+        }
+
+        function resetInterval() {
+            clearInterval(slideInterval);
+            startInterval();
+        }
+
+        // Initialize Carousel
+        startInterval();
+    </script>
+</body>
+</html>
